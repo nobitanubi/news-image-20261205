@@ -30,9 +30,14 @@
       "26",
       "Killed in Fujian tunnel fire",
       "11"
+    ],
+    [
+      "$3.6T",
+      "Combined GDP, Korea + Mercosur",
+      "36"
     ]
   ],
-  "utc": "02:38 NSW fire alert · 06:00 Doha Forum opens · 08:00 Gambia polls open · 08:51 MI6 warns of AI peril · 17:00 Gambia polls close · 19:00 Fort Hood set",
+  "utc": "02:38 NSW fire alert · 06:00 Doha Forum opens · 07:37 Iran claims US vessel seized · 08:00 Gambia polls open · 08:51 MI6 warns of AI peril · 19:00 Fort Hood set",
   "featured": [
     {
       "n": 1,
@@ -126,6 +131,22 @@
       "deck": "Truck fire in Jikeng tunnel kills 26; 22 died at scene, four in hospital.",
       "src": "Reuters · Xinhua",
       "badge": "CONFIRMED"
+    },
+    {
+      "n": 12,
+      "cat": "JAPAN — DEFENCE",
+      "title": "Japan scrambles jets as Russian helicopter nears Senkakus",
+      "deck": "Russian frigate in contiguous zone; first helicopter flight since 2016.",
+      "src": "Japan Times · Kyodo",
+      "badge": "OFFICIAL"
+    },
+    {
+      "n": 14,
+      "cat": "IRAN — STRAIT OF HORMUZ",
+      "title": "Iran claims it seized US unmanned vessel in Strait of Hormuz",
+      "deck": "IRGC says it seized the vessel “last night”; unverified, no US reply.",
+      "src": "Reuters · Malay Mail",
+      "badge": "TODAY"
     }
   ],
   "also_left": [
@@ -178,6 +199,11 @@
       "MOROCCO",
       "Morocco reach beach soccer final",
       "FIFA"
+    ],
+    [
+      "ECONOMY",
+      "ADB approves $500M for Uzbekistan green reforms",
+      "ADB"
     ]
   ],
   "also_right": [
@@ -225,6 +251,16 @@
       "AUSTRALIA — RESCUE",
       "Rottnest teen found safe",
       "ABC"
+    ],
+    [
+      "TRADE",
+      "S. Korea, Mercosur to resume FTA talks",
+      "Yonhap"
+    ],
+    [
+      "DIPLOMACY",
+      "Shehbaz renews offer to host US–Iran talks",
+      "The News"
     ]
   ],
   "date_check": "Peru archaeology (29 Nov) · PNG aid from China (May 2026) · German pension deal (1 Dec)",
