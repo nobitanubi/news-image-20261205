@@ -1,0 +1,232 @@
+{
+  "title": "Saturday 5 December 2026",
+  "stats": [
+    [
+      "1.1M+",
+      "Gambia voters, 7 on ballot",
+      "1"
+    ],
+    [
+      "65 yrs",
+      "Since last US military execution",
+      "2"
+    ],
+    [
+      "24th",
+      "Doha Forum opens in Qatar today",
+      "3"
+    ],
+    [
+      "64",
+      "Papua death toll, 11,100 flee",
+      "8"
+    ],
+    [
+      "6%",
+      "RBI repo rate after 50bp hike",
+      "10"
+    ],
+    [
+      "26",
+      "Killed in Fujian tunnel fire",
+      "11"
+    ]
+  ],
+  "utc": "02:38 NSW fire alert · 06:00 Doha Forum opens · 08:00 Gambia polls open · 08:51 MI6 warns of AI peril · 17:00 Gambia polls close · 19:00 Fort Hood set",
+  "featured": [
+    {
+      "n": 1,
+      "cat": "GAMBIA — ELECTION",
+      "title": "Gambia votes as Barrow seeks third term",
+      "deck": "Over 1.1M voters choose among seven candidates, led by President Adama Barrow.",
+      "why": "Only the second presidential vote since Yahya Jammeh's 2017 ouster, testing term-limit norms.",
+      "src": "Reuters · AP",
+      "badge": "TODAY"
+    },
+    {
+      "n": 2,
+      "cat": "UNITED STATES — JUSTICE",
+      "title": "Fort Hood execution set, first since 1961",
+      "deck": "Supreme Court denied a final stay; Hasan faces a firing squad at 1 p.m. CST.",
+      "why": "Hasan killed 13 in the 2009 Fort Hood shooting; first military firing squad since WWII.",
+      "src": "AP · Reuters",
+      "badge": "OFFICIAL"
+    },
+    {
+      "n": 3,
+      "cat": "QATAR — DIPLOMACY",
+      "title": "24th Doha Forum opens on 'Global Trust'",
+      "deck": "UN chief Guterres, World Bank head Banga and Gulf leaders open two days of talks.",
+      "why": "Guterres takes the Forum Award as Al Sharaa joins delegates from 126 nations.",
+      "src": "QNA · Gulf Times",
+      "badge": "OFFICIAL"
+    }
+  ],
+  "standard": [
+    {
+      "n": 4,
+      "cat": "UKRAINE — WAR",
+      "title": "Kyiv missile strike kills 2, injures 17",
+      "deck": "Russia pummels Kyiv with ballistic missiles; six buildings hit.",
+      "src": "AP · Reuters",
+      "badge": "OFFICIAL"
+    },
+    {
+      "n": 5,
+      "cat": "UNITED KINGDOM — SECURITY",
+      "title": "MI6 chief warns of AI peril",
+      "deck": "Metreweli warns of catastrophic AI and chemical-weapons risks.",
+      "src": "Reuters · PA Media",
+      "badge": "TODAY"
+    },
+    {
+      "n": 6,
+      "cat": "AUSTRALIA — WEATHER",
+      "title": "High fire risk grips Sydney in heatwave",
+      "deck": "Dry heat and a strong El Niño keep Sydney on high alert.",
+      "src": "Reuters · NSW RFS",
+      "badge": "OFFICIAL"
+    },
+    {
+      "n": 7,
+      "cat": "PAKISTAN — UNREST",
+      "title": "Reko Diq hostages seized at mine",
+      "deck": "Separatists attack Barrick mine; at least two Australians held.",
+      "src": "Reuters · CNN",
+      "badge": "CONFIRMED"
+    },
+    {
+      "n": 8,
+      "cat": "INDONESIA — UNREST",
+      "title": "Papua unrest: 64 dead, 11,100 flee",
+      "deck": "Police say 64 were killed, 62 in Papua and 2 in Kendari.",
+      "src": "LiCAS.news · Pak News Point",
+      "badge": "CONFIRMED"
+    },
+    {
+      "n": 9,
+      "cat": "UNITED STATES — POLITICS",
+      "title": "Trump names Waltz press secretary",
+      "deck": "Waltz moves from UN ambassador to press secretary from 1 Jan.",
+      "src": "Reuters · AP",
+      "badge": "OFFICIAL"
+    },
+    {
+      "n": 10,
+      "cat": "INDIA — ECONOMY",
+      "title": "RBI hikes repo rate to 6%",
+      "deck": "MPC lifts repo 50bp in a 5–1 vote; inflation 6.09%, GDP seen at 7.5%.",
+      "src": "Forbes India · The Hindu",
+      "badge": "OFFICIAL"
+    },
+    {
+      "n": 11,
+      "cat": "CHINA — DISASTER",
+      "title": "Fujian tunnel fire kills 26",
+      "deck": "Truck fire in Jikeng tunnel kills 26; 22 died at scene, four in hospital.",
+      "src": "Reuters · Xinhua",
+      "badge": "CONFIRMED"
+    }
+  ],
+  "also_left": [
+    [
+      "US — ICE",
+      "ICE agent shoots man in Texas",
+      "Reuters"
+    ],
+    [
+      "MEXICO",
+      "Pemex pipeline fire",
+      "La Verdad"
+    ],
+    [
+      "CUBA — AIRSPACE",
+      "Cuba condemns leaflet flight",
+      "AP"
+    ],
+    [
+      "BRAZIL — TRADE",
+      "Lula warns Mercosur partners",
+      "Planalto"
+    ],
+    [
+      "WEF — LEADERSHIP",
+      "Lagarde picked to head WEF",
+      "Reuters"
+    ],
+    [
+      "EU — PEACE",
+      "EU, NATO urge Russia on talks",
+      "EU Council"
+    ],
+    [
+      "RUSSIA — G20",
+      "Putin to skip G20 Miami summit",
+      "AP"
+    ],
+    [
+      "TUNISIA",
+      "At least 23 migrants die off Tunisia",
+      "Reuters"
+    ],
+    [
+      "SENEGAL",
+      "Senegal protests CAF awards",
+      "LiveScore"
+    ],
+    [
+      "MOROCCO",
+      "Morocco reach beach soccer final",
+      "FIFA"
+    ]
+  ],
+  "also_right": [
+    [
+      "KENYA — POLITICS",
+      "Ruto begins Mt Kenya tour",
+      "Eastleigh Voice"
+    ],
+    [
+      "NIGERIA — ENERGY",
+      "NNPC signs refinery pact",
+      "NNPC"
+    ],
+    [
+      "S. AFRICA",
+      "Proteas beat Bangladesh",
+      "BusinessDay"
+    ],
+    [
+      "IRAN — CLAIMS",
+      "Iran claims F-16 friendly fire",
+      "Reuters"
+    ],
+    [
+      "GAZA — FORCE",
+      "Gaza force expected in 30–60 days",
+      "AP"
+    ],
+    [
+      "UZBEKISTAN",
+      "Mirziyoyeva leads ruling party",
+      "Reuters"
+    ],
+    [
+      "CHESS",
+      "Sindarov leads Gukesh 5.5–3.5",
+      "Chess.com"
+    ],
+    [
+      "PHILIPPINES",
+      "Duterte cites persecution",
+      "Inquirer"
+    ],
+    [
+      "AUSTRALIA — RESCUE",
+      "Rottnest teen found safe",
+      "ABC"
+    ]
+  ],
+  "date_check": "Peru archaeology (29 Nov) · PNG aid from China (May 2026) · German pension deal (1 Dec)",
+  "date_check_rule": "publication date — Cuba leaflet flight and F-16 Hormuz crash are NOT listed: both are Fakta LOLOS, articles published 5 Dec 2026"
+}
