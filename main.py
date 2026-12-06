@@ -38,10 +38,11 @@ except ImportError:
     # make.fun sandbox runs stdlib-only (RULES.txt: "standard library only:
     # nothing is installed before it runs"), so Pillow is NOT available
     # there. Fall back to the committed render, byte-identical to the
-    # drawn output. BUILDER: commit the v18 render as entry.png in this
-    # folder and update the md5 in this comment (v21 md5 is
-    # 4824c145ac03b28343ed33eb1a3d3f02, 358440 bytes, 3 runs identical;
-    # v20 was be6766f1c16059aeeee32d4d11c1d2d5, 357429 bytes — superseded).
+    # drawn output. BUILDER: commit the v22 render as entry.png in this
+    # folder and update the md5 in this comment (v22-FIX md5 is
+    # 1dff3d16f0df0514de669a7a19e1940c, 372456 bytes, 3 runs identical;
+    # v22 was cc8c94a4929163fcfca979269a0b566d, 372792 bytes — superseded:
+    # QA-v22 Cacat #1/#2/#3 diperbaiki, isi/data.json tidak berubah).
     import shutil
     shutil.copyfile(os.path.join(BASE, "entry.png"), OUT)
     print(f"{OUT}  (stdlib fallback: copied committed entry.png)")
@@ -96,13 +97,22 @@ with open(os.path.join(BASE, "data.json"), encoding="utf-8") as _f:
     DATA = json.load(_f)
 UTC = DATA["utc"]
 STATS = [(n, lab, no) for n, lab, no in DATA["stats"]]
-# Card accent colours are presentation, not content (same as design-new).
-_COL = {1: RED, 2: NAVY, 3: TEAL, 4: NAVY, 5: NAVY, 6: (170, 100, 0),  # v14: gold darkened from (200,120,0) — cat text + pill, contrast vs white 4.63:1
-        7: RED, 8: TEAL, 9: NAVY, 10: (0, 120, 60), 11: RED,
-        12: NAVY, 14: RED}  # v17 new: #12 Japan defence (navy), #14 Iran (red)
-_SCENE = {1: "gambia", 2: "courthouse", 3: "doha", 4: "kyiv", 5: "mi6",
-          6: "sydney", 7: "rekodiq", 8: "papua", 9: "waltz", 10: "rbi",
-          11: "fujian", 12: "senkaku", 14: "hormuz"}  # v17 new scenes; raster/<scene>.png, SVG source in assets/
+# v22 (Builder expert 2026-12-06, dari v21 md5 4824c145…; desain-v22.md):
+# hero banner data merah + nomor r11, pill hero pindah kanan bawah,
+# pill standar jadi pill data, WHY tinted box, stats 7 angka baru,
+# peta 320x160 + pin SpiceJet Delhi, ALSO x352/x688, ticker/UTC/footer2 baru.
+# data.json BARU (35 cerita, slot nomor v21 dipertahankan).
+# v22-FIX (Builder expert 2026-12-06, dari v22 md5 cc8c94a4…): perbaikan
+# geometri atas QA-v22 — Cacat #1 (blok teks kartu headline 3-baris naik
+# 6px, assert sumber pakai model descender +13), Cacat #2 (blok stats
+# #4/#5/#6 naik 2px), Cacat #3 (teks WHY naik: header ty+3, isi ty+14,
+# tint tidak berubah). data.json, cerita, angka, sumber TIDAK berubah.
+_COL = {1: RED, 2: RED, 3: GOLD, 4: NAVY, 5: TEAL, 6: NAVY,
+        7: GOLD, 8: TEAL, 9: RED, 10: NAVY, 11: RED,
+        12: GOLD, 14: TEAL}  # v22 §5a/§5c: hero 2 RED, hero 3 GOLD; std 6 NAVY, 7 GOLD, 9 RED, 12 GOLD, 14 TEAL
+_SCENE = {1: "gambia", 2: "missiles148", 3: "bitcoin", 4: "courthouse", 5: "doha",
+          6: "mi6", 7: "sydney", 8: "papua", 9: "fujian", 10: "senkaku",
+          11: "hormuz", 12: "spicejet", 14: "zaporizhzhia"}  # v22 §5c; raster/<scene>.png, SVG source in assets/
 def _card(c):
     d = dict(c); d["col"] = _COL[c["n"]]; d["scene"] = _SCENE[c["n"]]; return d
 FEATURED = [_card(c) for c in DATA["featured"]]
@@ -114,15 +124,14 @@ DATE_CHECK = DATA["date_check"]
 # the ones truly rejected — Peru archaeology (29 Nov), PNG aid (May 2026),
 # German pension deal (1 Dec). Cuba leaflet flight and the F-16 claim are
 # NOT listed: both are Fakta LOLOS, articles published 5 Dec 2026.
-# Stat label 2-line splits, as approved in the design-new template.
-# The joined lines must equal the data.json label (asserted in main()).
+# v22 §9: splits baru (desain-v22.md §3); joined lines == data.json label (asserted in main()).
 _STAT_LABEL_SPLIT = {
     "1": ("Gambia voters,", "7 on ballot"),
-    "2": ("Since last US", "military execution"),
-    "3": ("Doha Forum opens", "in Qatar today"),
-    "8": ("Papua death toll,", "11,100 flee"),
-    "11": ("Killed in Fujian", "tunnel fire"),
-    "10": ("RBI repo rate", "after 50bp hike"),
+    "2": ("Drones + missiles", "fired at Ukraine"),
+    "3": ("Bitcoin's low, lowest", "since Jan 2024"),
+    "4": ("Since last US", "military execution"),
+    "5": ("Doha Forum opens", "in Qatar today"),
+    "6": ("MI6 claims Russian", "troops killed"),
     "36": ("Combined GDP,", "Korea + Mercosur"),  # v17: 7th stat, Korea–Mercosur
 }
 
@@ -208,100 +217,48 @@ def draw_centered_digit(d, cx, cy, text, font, fill):
     return -ox, -oy
 
 def draw_map_pins(d, img):
-    """Draw map pins/dots 1-11 in PIL at ENTRY scale, after the map is pasted.
+    """Draw map pins/dots in PIL at ENTRY scale, after the map is pasted.
 
-    v13 (blokir QA FINAL — pusat #7 v7 ternyata MASIH Afghanistan!):
-    Klaim v7 "pusat svg (406,98) = 63,6E/31,2N — Balochistan, Pakistan"
-    SALAH: reverse-geocode independen QA FINAL membuktikan 63,6E/31,2N
-    adalah Helmand, Afghanistan (garis Durand di 63,6E berada di selatan
-    30,0N). QA v7-v12 menerima klaim itu tanpa pernah memverifikasi
-    koordinatnya. Perbaikan v13, SEMUA pusat baru di-reverse-geocode
-    (Nominatim, dua konvensi lon/lat) sebelum render:
-      #3 svg (385,108.5) = 51,0E/24,9N -> Al Rayyan, QATAR
-      #7 svg (409,103)   = 65,4E/28,2N -> Kharan, Balochistan, PAKISTAN
-      #10 svg (430,128)  = 78,0E/13,2N -> Kolar, Karnataka, INDIA
-    (Konvensi QA FINAL memberi 64,9E/28,3N dan 77,5E/12,9N — keduanya
-    juga terverifikasi negara yang sama: Kharan/Pakistan, Bengaluru/
-    India.) Jarak #7 ke Reko Diq benar (62E/29N) jadi ~3,0 deg —
-    sedikit lebih jauh dari v7 (2,7 deg) tapi di negara yang BENAR.
-    Gap klaster (assert >=2px di bawah): #3-#7 2,31px, #7-#10 2,32px,
-    #3-#10 10,52px. r5/fs10/outline 1px (#3/#7) dan r9/fs11 (#10) tetap.
-    #3 lama (384,5,109) = 50,7E/24,6N ternyata ~0,2 deg di luar Qatar
-    (Arab Saudi / Teluk Salwah) — ikut diperbaiki ke (385,108.5).
-    Geometri jujur: pusat benar #3/#7/#10 hanya berjarak ~9-12px di
-    entry, jadi cakram r7+r7+gap 2px TIDAK MUNGKIN di posisi benar.
-    Kompromi: #3/#7 cakram r5 (font fs10, tinta 6x8, outline 1px —
-    outline 2px akan menelan tinta "7"), #10 r9 fs11 ("10" fs11
-    tinta 12x8, margin merah 1px di kiri "1" — terbaca "10" di 1x
-    dan 4x/6x, bukan "0" seperti v6). Tidak ada chip, tidak ada leader.
-    Semua pin/dot latar RED, angka putih, terbaca di 1x.
-    Pin #1 land overlap diukur ulang di v7; assert frac > 0.40 di bawah.
-    Positions are SVG coords (600x300 equirectangular); entry centre =
-    (24 + x/2, 800 + y/2). Map top y=800 in v17 (was 796 in v16 — the
-    standard rows end 4px lower in the 5-col grid, see main()).
-    v17 (Desain 2026-12-06): pins #12 and #14 added. Their TRUE positions
-    sit inside existing discs, so honest numbered discs at the true spots
-    are geometrically impossible at this map scale:
-      #12 Senkakus true (505.8,107.2) = 123,5E/25,7N — 3,5 entry px from
-        #11 Fujian's centre, i.e. INSIDE #11's r11 disc.
-      #14 Hormuz true (394.2,105.8) = 56,5E/26,5N — 4,8 entry px from #3
-        Qatar's centre, i.e. INSIDE #3's r5 disc (and 7,5px from #7).
-    Solution (standard cartography): the numbered disc is offset into
-    OPEN SEA (no false land claim) with a thin red leader to a small
-    WHITE dot (r2, red 1px outline) drawn ON TOP of the discs.
-    The dot does NOT sit on the true point itself: the true points lie
-    ON TOP of the "11"/"3" digits, and a dot there corrupts them (seen
-    in test render 1: the white dot turned "11" into "1"+blob). So each
-    dot is pushed outward along the leader direction until it clears the
-    digit ink, and the leader ends at the dot:
-      #12 dot (519.6,108.6) — on #11's rim, 6,9 entry px east of the true
-        Senkaku point, in the gap between the #11 and #12 discs; leader
-        from the #12 disc (545,104) west to the dot.
-      #14 dot (400.4,104.0) — 3,2 entry px NE of the true Hormuz point,
-        just outside #3's disc, in the Gulf; leader from the #14 disc
-        (388,142) north to the dot, clearing #3 by ~2px.
-    Disc positions (open sea, no false land claim):
-      #12 disc (545,104) = 147,0E/27,6N, Pacific east of the Ryukyus.
-      #14 disc (388,142) = 52,8E/4,8N, Arabian Sea.
-    Leaders are drawn BEFORE the discs (under them) and the white dots
-    AFTER (on top). The pairwise gap assert below covers the numbered
-    discs only — the white dots are points, not discs. Map caption
-    updated accordingly. QA: re-check the Gulf + Senkaku clusters at 2x
-    after any pin move — a dot on digit ink is a hard fail.
+    v22 (desain-v22.md §7): map 320x160 at (24,802), scale 320/600,
+    origin (24,802). Pins are STORY numbers (slot v21):
+      1 Gambia (276.5,127.5) r8; 2 Kyiv/148+ (350.8,66.0) r8;
+      4 Fort Hood (137.0,98.2) r8; 5 Doha (385.0,108.5) r5/10;
+      6 London/MI6 (299.8,64.2) r8; 7 Sydney (552.0,206.5) r8;
+      8 Papua (533.3,156.7) r8; 9 Fujian (498.8,106.5) r11/16;
+      10 Senkaku disc (545,104) r8/10 + leader -> dot (519.6,108.6);
+      11 Hormuz disc (388,142) r8/10 + leader -> dot (400.4,104.0);
+      12 SpiceJet Delhi (428.7,102.3) r8 — NEW, 77.2E/28.6N New Delhi.
+    NO pin 14: ZNPP shares pin 2 — its true point (358.5,70.8) is 4.5px
+    entry from Kyiv, inside pin 2's r8 disc; the farthest open-sea point
+    in the Black Sea is only 11.4px away, < 18px needed for two r8 discs
+    (measured per-pixel, desain §7). Footer line 2 records this.
+    NO pin 3: Bitcoin is global. Leaders only for #10/#11 (v17 geometry,
+    rescaled). Pairwise disc gap assert >=2px (55 pairs, smallest 5/11
+    4.94px, 9/10 5.68px — wrap-check-v22.py). Pin #1 land overlap >0.40.
     """
+    SC, OX, OY = 320 / 600, 24, 802
     # n, svg_x, svg_y, radius_entry, font_size, outline_width
     pins = [
-        (1, 276.5, 127.5, 8, 16, 2),    # Gambia; centre on drawn coastline
-        (2, 137.0, 98.2, 8, 16, 2),     # Fort Hood, Texas
-        (3, 385.0, 108.5, 5, 10, 1),    # Qatar: 51,0E/24,9N Al Rayyan (v13, reverse-geocoded)
-        (4, 350.8, 66.0, 8, 16, 2),     # Kyiv
-        (5, 299.8, 64.2, 8, 16, 2),     # London
-        (6, 552.0, 206.5, 8, 16, 2),    # Sydney
-        (7, 409.0, 103.0, 5, 10, 1),    # Reko Diq area: 65,4E/28,2N, Kharan, Balochistan, Pakistan (v13, reverse-geocoded; v7 63,6E/31,2N ternyata Afghanistan)
+        (1, 276.5, 127.5, 8, 16, 2),    # Gambia
+        (2, 350.8, 66.0, 8, 16, 2),     # Kyiv — also represents #14 ZNPP
+        (4, 137.0, 98.2, 8, 16, 2),     # Fort Hood, Texas
+        (5, 385.0, 108.5, 5, 10, 1),    # Doha/Al Rayyan, Qatar (v13)
+        (6, 299.8, 64.2, 8, 16, 2),     # London
+        (7, 552.0, 206.5, 8, 16, 2),    # Sydney
         (8, 533.3, 156.7, 8, 16, 2),    # Papua
-        (9, 171.7, 85.2, 8, 16, 2),     # Washington DC
-        (10, 430.0, 128.0, 9, 11, 2),   # India: 78,0E/13,2N Kolar, Karnataka (v13, reverse-geocoded; "10" fs11, r9)
-        (11, 498.8, 106.5, 11, 16, 2),  # Fujian ("11" lebar 15px, perlu r11)
-        (12, 545.0, 104.0, 8, 10, 2),   # v17 LEADER: disc in the Pacific; true point (505.8,107.2) Senkakus, inside #11's disc
-        (14, 388.0, 142.0, 8, 10, 2),   # v17 LEADER: disc in the Arabian Sea; true point (394.2,105.8) Hormuz, inside #3's disc
+        (9, 498.8, 106.5, 11, 16, 2),   # Fujian — r11 per desain §7 (retained v21 #11 geometry)
+        (10, 545.0, 104.0, 8, 10, 2),   # v17 LEADER: disc in the Pacific; true point (505.8,107.2) Senkakus, inside #9's disc
+        (11, 388.0, 142.0, 8, 10, 2),   # v17 LEADER: disc in the Arabian Sea; true point (394.2,105.8) Hormuz, inside #5's disc
+        (12, 428.7, 102.3, 8, 16, 2),   # v22 NEW: New Delhi, 77.2E/28.6N
     ]
-    # Leader lines (disc centre -> white dot), SVG coords; drawn first so
-    # the discs cover their ends. Dots are offset from the true points
-    # (see docstring) so they never sit on digit ink.
-    leaders = [(12, 545.0, 104.0, 519.6, 108.6), (14, 388.0, 142.0, 400.4, 104.0)]
+    leaders = [(10, 545.0, 104.0, 519.6, 108.6), (11, 388.0, 142.0, 400.4, 104.0)]
     for _n, x1, y1, x2, y2 in leaders:
-        d.line([24 + x1 / 2, 800 + y1 / 2, 24 + x2 / 2, 800 + y2 / 2],
+        d.line([OX + x1 * SC, OY + y1 * SC, OX + x2 * SC, OY + y2 * SC],
                fill=RED, width=1)
     centres = {}
     for n, sx, sy, r, fs, ow in pins:
-        cx, cy = 24 + sx / 2, 800 + sy / 2
+        cx, cy = OX + sx * SC, OY + sy * SC
         centres[n] = (cx, cy, r)
-        # Pin #1 land overlap, measured on the pasted map BEFORE drawing:
-        # fraction of the disc that is drawn land (land cream #f2e8d5;
-        # sea is #cfe3f2, coast stroke dark navy). QA target: >40%.
-        # NOTE: ukur di raster land-only -- kalau diukur di raster yang
-        # pinnya sudah di-bake, pin menutupi darat di bawahnya dan hasilnya
-        # ~0% (artefak ukur QA v2, dikoreksi QA v3).
         if n == 1:
             px = img.load()
             tot = landn = 0
@@ -317,60 +274,67 @@ def draw_map_pins(d, img):
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=RED,
                   outline="white", width=ow)
         draw_centered_digit(d, cx, cy, str(n), SANS_BOLD(fs), "white")
-    # Pairwise disc separation: every pair of markers must clear by >=2px.
     items = list(centres.items())
     for i in range(len(items)):
         for j in range(i + 1, len(items)):
             (n1, (x1, y1, r1)), (n2, (x2, y2, r2)) = items[i], items[j]
             gap = ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5 - r1 - r2
             assert gap >= 2.0, f"map markers {n1}/{n2} gap {gap:.2f}px < 2px"
-    # v17: white dots at the leader ends (offset from the true points —
-    # see docstring; a dot on the true point would sit on the "11"/"3"
-    # digit ink). r2, white fill, red 1px outline, drawn on top.
     for _n, _x1, _y1, x2, y2 in leaders:
-        _cx, _cy = 24 + x2 / 2, 800 + y2 / 2
+        _cx, _cy = OX + x2 * SC, OY + y2 * SC
         d.ellipse([_cx - 2, _cy - 2, _cx + 2, _cy + 2],
                   fill="white", outline=RED, width=1)
 
 def card_featured(d, img, x, y, w, h, c):
+    # v22 §2/§5b/§5d: banner data merah di ATAS scene + nomor r11 menempel
+    # kiri banner; pill status PINDAH ke kanan bawah kartu (deviasi v11,
+    # keputusan koordinator — sumber geser ke kiri pill); WHY tinted box.
     d.rounded_rectangle([x, y, x + w, y + h], radius=6, fill="white", outline=(200, 190, 170), width=1)
-    scene = Image.open(os.path.join(RASTER, f"{c['scene']}.png")).resize((w, 72))  # v19: 80->72, kompensasi stats +16px (kartu 250->242, gap internal tidak berubah: teks & sumber sama-sama +8px)
+    scene = Image.open(os.path.join(RASTER, f"{c['scene']}.png")).resize((w, 72))
     img.paste(scene, (x, y))
-    d.rounded_rectangle([x + 8, y + 8, x + 8, y + 8], radius=1)  # no-op anchor
-    # number badge left, status badge right — clear of illustration centre
-    d.ellipse([x + 8, y + 8, x + 34, y + 34], fill=RED, outline="white", width=2)
-    draw_centered_digit(d, x + 21, y + 21, str(c["n"]), SANS_BOLD(15), "white")
-    bw = int(d.textlength(c["badge"], font=SANS_BOLD(10))) + 16
-    # v14: outline putih 1px — bentuk pill NAVY hilang di scene gelap
-    # (#4/#9, kontras 1,06-1,15:1 vs langit) tanpa outline; teks putih
-    # tetap terbaca, yang hilang hanya batas bentuknya.
-    d.rounded_rectangle([x + w - bw - 12, y + 10, x + w - 12, y + 30], radius=10, fill=NAVY, outline="white", width=1)
-    d.text((x + w - bw - 4, y + 14), c["badge"], font=SANS_BOLD(10), fill="white")
-    ty = y + 80  # v19: 88->80 (scene 72px), blok teks naik 8px mengikuti kartu yang memendek
+    # Banner: rect merah 320x22 di atas scene; teks SANS_BOLD(15) putih
+    # rata kanan (ujung x+w-12); nomor r11 pusat (x+21, y+11), outline putih 2px.
+    d.rectangle([x, y, x + w, y + 22], fill=RED)
+    d.text((x + w - 12, y + 4), c["banner"], font=SANS_BOLD(15), fill="white", anchor="ra")
+    d.ellipse([x + 10, y, x + 32, y + 22], fill=RED, outline="white", width=2)
+    draw_centered_digit(d, x + 21, y + 11, str(c["n"]), SANS_BOLD(15), "white")
+    assert d.textlength(c["banner"], font=SANS_BOLD(15)) <= 268, f"hero banner too wide: {c['n']}"
+    ty = y + 80
     d.text((x + 10, ty), c["cat"], font=SANS_BOLD(11), fill=c["col"]); ty += 18
     hl = wrap(d, c["title"].replace("\n", " "), SERIF_BOLD(21), w - 20)
     assert len(hl) <= 2, f"featured headline >2 lines: {c['title']}"
     for ln in hl: d.text((x + 10, ty), ln, font=SERIF_BOLD(21), fill=INK); ty += 25
     dk = wrap(d, c["deck"].replace("\n", " "), SANS(11), w - 20)
     assert len(dk) <= 2, f"featured deck >2 lines: {c['n']}"
-    for ln in dk: d.text((x + 10, ty), ln, font=SANS(11), fill=DARKGREY); ty += 14  # v18: leading 15->14 — bebas 1px untuk gap deck->WHY
-    # WHY box — v18: gap deck->WHY tinta 2->5px (WHY mulai ty+2 -> ty+4,
-    # offset label->teks 16->15, leading teks 14->13; ujung teks WHY dan
-    # gap WHY->sumber 4px TIDAK berubah, terukur).
+    for ln in dk: d.text((x + 10, ty), ln, font=SANS(11), fill=DARKGREY); ty += 14
+    # WHY tinted box (v22 §5d): tint #FDECEA penuh lebar kartu, bar merah 4px kiri.
+    # v22-FIX (Cacat #3 QA-v22): TEKS WHY naik, tint TIDAK digeser /
+    # diperbesar (bawah tetap y427, gap ke pill 1px; atas tetap y388, gap
+    # ke deck 3-6px). Header ty+4 -> ty+3, baris isi yy ty+19 -> ty+14,
+    # leading 13 TETAP. Terukur SANS 11px: tinta atas +4, bawah utama +11,
+    # descender +14. Sesudah: descender baris 2 y430 -> y425 (padding
+    # bawah tint 2px); header tinta atas y390 (padding atas tint 2px);
+    # gap header->baris1 4px, baris1->baris2 2px (tinta descender ke tinta).
     wh = wrap(d, c["why"].replace("\n", " "), SANS(11), w - 26)
     assert len(wh) <= 2, f"WHY >2 lines: {c['n']}"
     why_h = 13 + len(wh) * 13
+    d.rectangle([x + 10, ty + 4, x + 310, ty + 4 + why_h], fill=(253, 236, 234))
     d.rectangle([x + 10, ty + 4, x + 14, ty + 4 + why_h], fill=RED)
-    d.text((x + 20, ty + 4), "WHY IT MATTERS", font=SANS_BOLD(10), fill=RED)
-    yy = ty + 19
+    d.text((x + 20, ty + 3), "WHY IT MATTERS", font=SANS_BOLD(10), fill=RED)
+    yy = ty + 14
     for ln in wh: d.text((x + 20, yy), ln, font=SANS(11), fill=INK); yy += 13
-    # v11 (nobi): sumber merah, rata kanan bawah (dulu GREY rata kiri).
-    # Badge bawah sudah dihapus di v8, jadi kanan bawah kosong.
+    # Pill status kanan bawah (v22 §5b) + sumber geser ke kiri pill.
+    # bw diukur dgn font 9px seperti standar (wrap-check-v22.py); pill
+    # (x+w-bw-10, y+h-22, x+w-10, y+h-2), teks y+h-18; sumber berakhir
+    # x+w-10-bw-8, y+h-18. Bottom row total <=300 (assert wrap-check).
+    # v22 FIX: sama seperti standar — ukur dgn font 10px + 16. Rumus lama
+    # membuat #2 "CONFIRMED" slack -0,1px (teks menyentuh tepi pill).
+    bw = int(d.textlength(c["badge"], font=SANS_BOLD(10))) + 16
     _sw = d.textlength(c["src"], font=SANS(10))
-    d.text((x + w - 10 - _sw, y + h - 18), c["src"], font=SANS(10), fill=SRC_GREEN)  # v21 (nobi): sumber kartu hijau, dulu RED
-    # v8: badge status BAWAH dihapus (nobi) — tiap kartu cuma 1 badge,
-    # yang di kanan atas ilustrasi. Dulu badge yang sama muncul 2x
-    # (atas ilustrasi + bawah kartu, di samping sumber), rank 1 cuma 1x.
+    assert _sw + bw + 18 <= 300, f"hero bottom row too wide: {c['n']}"
+    d.rounded_rectangle([x + w - bw - 10, y + h - 22, x + w - 10, y + h - 2], radius=9, fill=NAVY, outline="white", width=1)
+    d.text((x + w - bw - 2, y + h - 18), c["badge"], font=SANS_BOLD(10), fill="white")
+    d.text((x + w - 10 - bw - 8 - _sw, y + h - 18), c["src"], font=SANS(10), fill=SRC_GREEN)
 
 def card_standard(d, img, x, y, w, h, c):
     # v18 (Builder expert): 5-col grid (w=190, h=168). Text width 174px
@@ -389,25 +353,32 @@ def card_standard(d, img, x, y, w, h, c):
     img.paste(scene, (x, y))
     d.ellipse([x + 8, y + 8, x + 30, y + 30], fill=RED, outline="white", width=2)
     draw_centered_digit(d, x + 19, y + 19, str(c["n"]), SANS_BOLD(13), "white")
-    # Pill width calc uses 9px like design-new/render.py (text itself is 10px
-    # and still fits with 4.0-5.3px padding/side, measured). Entry v3 used
-    # 10px here, making the pill ~5-6px wider and covering more of the scene
-    # top-right (tallest RBI bar, Reko Diq truck) than the preview nobi saw.
-    # Measured with a direct truetype load, NOT via SANS_BOLD(), so the 9px
-    # size is never drawn and never trips the >=10px drawn-font floor.
-    # v17: measure font is now NotoSans-Bold (was NotoSans-Bold in v16 too —
-    # the file stays; only the headline/body fonts changed).
-    _m9 = ImageFont.truetype(os.path.join(FONTS, "NotoSans-Bold.ttf"), 9)
-    bw = int(d.textlength(c["badge"], font=_m9)) + 14
+    # v22 FIX (Builder, terukur): pill diukur dgn font 10px YANG DIGAMBAR + 16
+    # (padding 8px/sisi). Rumus lama (_m9 9px + 14) membuat teks 10px MELUBER
+    # keluar pill: #14 "28TH BLACKOUT" -2,1px, #11 "IRGC CLAIMS" -0,5px,
+    # sisanya cuma slack 0,2-1,8px (render test 1, crop 2x). Pill baru hanya
+    # 6-10px lebih lebar ke KIRI (tepi kanan tetap x+w-12); pill_left
+    # tersempit #14 = x+81, masih >=34 (tidak menabrak nomor x+30).
+    bw = int(d.textlength(c["badge"], font=SANS_BOLD(10))) + 16
     # v14: outline putih 1px — bentuk pill hilang di scene gelap (#4/#9
     # NAVY) dan scene kuning (#6 emas, kontras 2,15:1 vs scene).
     d.rounded_rectangle([x + w - bw - 12, y + 8, x + w - 12, y + 26], radius=9, fill=c["col"], outline="white", width=1)
     d.text((x + w - bw - 4, y + 11), c["badge"], font=SANS_BOLD(10), fill="white")
-    ty = y + 52  # v19: 56->52 (scene 46px), blok teks naik 4px mengikuti kartu yang memendek
-    d.text((x + 8, ty), c["cat"], font=SANS_BOLD(10), fill=c["col"]); ty += 16
     hl = balanced_wrap_n(d, c["title"].replace("\n", " "), SERIF_BOLD(16), w - 16, 3)
     assert len(hl) <= 3, f"std headline >3 lines: {c['n']}"
     assert max(d.textlength(ln, font=SERIF_BOLD(16)) for ln in hl) <= w - 16, f"std headline too wide: {c['n']}"
+    # v22-FIX (Builder, Cacat #1 QA-v22): kartu headline 3 baris
+    # (#5/#10/#11/#14) — SELURUH blok teks naik 6px (ty y+52 -> y+46),
+    # cat ikut naik. Terukur sebelum: tinta sumber (descender 'Q'/'g'/'y')
+    # berakhir y+163, bingkai y+164 -> clearance 0px. Sesudah: tinta
+    # berakhir y+157/+158 -> clearance 5-6 baris kosong. Seluruh gap
+    # internal TIDAK berubah (blok geser utuh); gap cat->scene 9px -> 3px
+    # (terukur, scene bawah y+45, tinta cat atas y+49). Kartu 2 baris
+    # tidak berubah. Leading TIDAK dirapatkan: gap tinta antar-baris
+    # headline 3-baris sudah 2px dan antar-baris deck 1px — merapatkan
+    # akan menabrakkan baris.
+    ty = y + 52 - (6 if len(hl) == 3 else 0)  # v19: 56->52 (scene 46px), blok teks naik 4px mengikuti kartu yang memendek
+    d.text((x + 8, ty), c["cat"], font=SANS_BOLD(10), fill=c["col"]); ty += 16
     # Leading adaptif: 2-baris -> 21/14/4 (pakai slack), 3-baris -> 18/12/4
     # (hemat 2px dari leading headline 19->18; gap tinta headline antar
     # baris tetap ~6px). Diukur run-1: hd_gap 8 membuat gap tinta
@@ -426,12 +397,18 @@ def card_standard(d, img, x, y, w, h, c):
     _sw = d.textlength(c["src"], font=SANS(10))
     _src_y = ty + 1
     d.text((x + w - 8 - _sw, _src_y), c["src"], font=SANS(10), fill=SRC_GREEN)  # v21 (nobi): sumber kartu hijau, dulu RED
-    assert _src_y + 10 <= y + h - 2, f"std source overflows card: {c['n']} src_y={_src_y} card_bottom={y + h}"
+    # v22-FIX: model descender — SANS 10px terukur (PIL, threshold >0):
+    # tinta atas +3, bawah utama +10, descender ('g'/'y'/'p') +13, ekor
+    # 'Q' +12. Assert lama (+10, batas y+h-2) memodelkan tinta 10px dan
+    # MELOLOSKAN Cacat #1 (descender menempel bingkai, clearance 0px).
+    # Assert baru: ujung descender harus menyisakan >=4 baris kosong
+    # sebelum bingkai bawah (baris y+h) -> _src_y+13 <= y+h-5.
+    assert _src_y + 13 <= y + h - 5, f"std source too close to card bottom: {c['n']} src_y={_src_y} card_bottom={y + h}"
 
 def main():
-    for _name in ("gambia", "courthouse", "doha", "kyiv", "mi6", "sydney",
-                 "rekodiq", "papua", "waltz", "rbi", "fujian", "senkaku",
-                 "hormuz", "map"):
+    for _name in ("gambia", "missiles148", "bitcoin", "courthouse", "doha",
+                 "mi6", "sydney", "papua", "fujian", "senkaku", "hormuz",
+                 "spicejet", "zaporizhzhia", "map"):
         assert os.path.exists(os.path.join(RASTER, f"{_name}.png")), f"missing raster {_name}.png"
     W, H = 1024, 1024
     img = Image.new("RGB", (W, H), CREAM)
@@ -474,8 +451,8 @@ def main():
     # clear dari stack kanan; tinta y80-95, margin bawah header 9px,
     # gap tinta judul->sub judul 9px). 17px masih muat lebar (769,4px) tapi
     # tinta bawah y96 = margin 8px pas-pasan; 16px adalah maks yang aman.
-    d.text((24, 74), "Gambia votes  ·  Fort Hood execution set  ·  Doha Forum opens  ·  Papua unrest — all dated 5 Dec",
-           font=SANS(16), fill=(180, 195, 215))
+    d.text((24, 74), DATA["ticker"],
+           font=SANS(16), fill=(180, 195, 215))  # v22 §4: ticker baru dari data.json
     # UTC strip 106-126 (2px napas dari header navy di atasnya)
     # v15 (nobi, Tugas 3): dicari jam PERISTIWA 5 Des terverifikasi di
     # research/fakta-60.md untuk mengganti 02:38 dan 08:51 (jam terbit
@@ -512,13 +489,23 @@ def main():
     d.text((24, 169), "story no. in red", font=SANS(10), fill=GREY)
     sx = 130
     for num, lab, no in STATS:
+        # v22-FIX (Cacat #2 QA-v22): blok angka+label kotak #4/#5 naik 2px
+        # (angka y133->131, superscript y135->133, label y162->160) — gap
+        # internal TIDAK berubah (blok geser utuh), clearance label2
+        # 3 -> 5 baris kosong (tinta y190->y188, border y194). Kotak #6
+        # ikut naik 2px: QA-v22 mencatat 6px, tapi scan sensitif (threshold
+        # >0) mengukur 3px — kolom descender 'p' 1px di x784, baris
+        # 188-190 ("troops killed", SANS 10px descender +13, terukur PIL)
+        # — jadi #6 juga di bawah syarat >=4px dan diperbaiki dengan
+        # perlakuan sama. Kotak lain tidak berubah.
+        dy = -2 if no in ("4", "5", "6") else 0
         d.rectangle([sx, 130, sx + 119, 194], outline=(200, 190, 170), width=1, fill="white")
-        d.text((sx + 8, 133), num, font=SANS_BOLD(21), fill=NAVY)
+        d.text((sx + 8, 133 + dy), num, font=SANS_BOLD(21), fill=NAVY)
         sup = SANS_BOLD(10)
-        d.text((sx + 8 + d.textlength(num, font=SANS_BOLD(21)) + 4, 135), no, font=sup, fill=RED)
+        d.text((sx + 8 + d.textlength(num, font=SANS_BOLD(21)) + 4, 135 + dy), no, font=sup, fill=RED)
         lines = _STAT_LABEL_SPLIT[no]
         assert " ".join(lines) == lab, f"stat label mismatch vs data.json: {lab}"
-        yy = 162
+        yy = 162 + dy
         for ln in lines:
             d.text((sx + 8, yy), ln, font=SANS(10), fill=DARKGREY); yy += 15  # v19: leading 11->15 — gap label1->label2 0-3px -> 4px, label2 tidak lagi meluber
         sx += 125
@@ -542,12 +529,11 @@ def main():
     # because the standard rows are 168px tall in the 5-col grid).
     # Titles at y=788 (not 790): title ink ends y=799, map top y=802 — 3px
     # clear; at y=790 the gap was 1px and resampling merged title/map edge.
-    d.text((24, 788), "WHERE IT HAPPENED", font=SANS_BOLD(13), fill=NAVY)
-    mp = Image.open(os.path.join(RASTER, "map.png")).resize((300, 150))
+    d.text((24, 788), DATA["map_title"], font=SANS_BOLD(13), fill=NAVY)  # v22 §5e: judul peta baru, caption dihapus
+    mp = Image.open(os.path.join(RASTER, "map.png")).resize((320, 160))
     img.paste(mp, (24, 802))
     draw_map_pins(d, img)
-    d.text((24, 952), "WORLD MAP — PINS 1–12, 14 · LEADER LINES FOR 12, 14", font=SANS_BOLD(10), fill=DARKGREY)
-    d.text((332, 788), "ALSO ON SATURDAY 5 DECEMBER — 22 MORE", font=SANS_BOLD(13), fill=NAVY)
+    d.text((352, 788), "ALSO ON SATURDAY 5 DECEMBER — 22 MORE", font=SANS_BOLD(13), fill=NAVY)  # v22 §5e: ALSO geser x352
     # v20 (nobi): ALSO diberi nomor cerita merah, seperti NI4 v4b.
     # Nomor BUKAN urut 14-35 — skema selection-v17.md §"SKEMA PENOMORAN v17"
     # + "DAFTAR CORET" (35 cerita, bukan 40): pictured 1-12 + 14 (#13
@@ -565,8 +551,8 @@ def main():
         # kolom angka 12px (tinta "37" 11,4px, berakhir x0+10, mulai x0-1,4
         # — celah ke peta 6,6px di kiri, ke sumber kolom kiri 4,6px di kanan;
         # celah nomor->tag 2px, sama seperti NI4). Tag + 1 spasi (NI4: 2).
-        # Kolom kiri x332 w336 (map berakhir x324, celah 8px), kolom kanan
-        # x674 w326 (tepi kanan tetap x1000). Spacer assert 4px (NI4: 8px):
+        # v22: kolom kiri x352 w330 (map berakhir x344, celah 8px), kolom kanan
+        # x688 w312 (tepi kanan tetap x1000). Spacer assert 4px (NI4: 8px):
         # dua baris terpanjang (#35 slack 4,5px, #37 slack 0,8px) tidak muat
         # dengan spacer 8px tanpa memotong teks / mengecilkan font di bawah
         # 10px — celah render teks->sumber terukur tetap >=4,8px.
@@ -587,7 +573,7 @@ def main():
             y += 14  # v21: pitch 13->14 — ruang ekstra footer (954->972) masuk ke ALSO; baris terakhir y946, tinta berakhir ~959, gap ke footer 972 = 13px
         assert x0 + w <= 1000, f"ALSO column right edge must be <= x=1000, got {x0 + w}"
         return y
-    also_col(ALSO_L, ALSO_NUM_L, 332, 336); also_col(ALSO_R, ALSO_NUM_R, 674, 326)
+    also_col(ALSO_L, ALSO_NUM_L, 352, 330); also_col(ALSO_R, ALSO_NUM_R, 688, 312)  # v22 §5e
     # Footer navy 972-1024 (v21, nobi: footer dikurangi tingginya 70->52px —
     # caption map dan ALSO terakhir dulu nempel di footer 954, tinta caption
     # berakhir ~954 dan ALSO ~949, gap cuma 0-5px). Ruang +18px masuk ke
@@ -599,8 +585,8 @@ def main():
     # Isi footer tidak berubah.
     d.rectangle([0, 972, W, 1024], fill=NAVY)
     d.text((24, 979), f"DATE CHECK — NOT 5 DEC, LEFT OUT:  {DATE_CHECK}", font=SANS_BOLD(12), fill="white")
-    d.text((24, 1001), "All 35 items dated Saturday 5 December 2026 (publication date).   CONFIRMED  ·  OFFICIAL  ·  TODAY",
-           font=SANS(11), fill=(180, 195, 215))
+    d.text((24, 1001), DATA["footer2"],
+           font=SANS(11), fill=(180, 195, 215))  # v22 §5e: footer2 baru (pin 14 shares pin 2, Bitcoin no pin)
     assert min(_FONT_SIZES) >= 10, f"font below 10px floor: {sorted(_FONT_SIZES)}"
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
     img.save(OUT, "PNG")
