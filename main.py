@@ -1,7 +1,26 @@
 #!/usr/bin/env python3
-"""Final entry — make.fun bounty news-image-20261205.
+"""Final entry v27 — make.fun bounty news-image-20261205.
 "Sum up 5 December's world news in one image" (Saturday 5 December 2026).
 Writes /output/entry.png (1024x1024, <1 MiB, deterministic, no network).
+
+v27 (satu perubahan dari v26, instruksi nobi 6 Des 18:17): banner data
+merah kartu featured 1-3 TIDAK LAGI strip selebar kartu di ATAS scene —
+jadi CHIP/PILL OVERLAY di DALAM kotak ilustrasi (pojok kanan atas scene),
+lebar = panjang teks + padding 10px/sisi (bukan selebar kartu), teks
+SANS_BOLD(15) putih tetap. Nomor lingkaran pindah ke (x+8, y+8, r11)
+seperti kartu standar. Scene TERLIHAT 50px -> 72px (+22px, strip yang
+dulu menutupinya hilang), kartu tetap h=242, teks di bawah scene TIDAK
+bergeser. Yang lain TIDAK berubah: isi berita, lencana, olahraga, header
+merah, blok stats merah, gap ALSO 21px, dot ALSO dihapus, peta, DATE
+CHECK, font. data.json IDENTIK v26.
+
+v26 (satu perubahan dari v25, instruksi nobi 6 Des 18:11): dot warna di
+baris ALSO dihapus semua. Tag ALSO digeser x0+24 → x0+14 menutup lubang
+bekas dot; gap tinta nomor→tag terukur 3–4px di semua 22 baris
+(percobaan x0+12 cuma 1px, terbaca nempel). Yang lain TIDAK berubah:
+isi berita (data.json identik v23/v24/v25, md5 a096efb1…), pill lencana
+di kartu pictured, kotak header merah, blok stats merah, gap kolom ALSO
+~21px, peta, DATE CHECK, legenda footer, font Noto Serif Bold + Noto Sans.
 
 v18 (Builder expert 2026-12-06, dari v17 md5 691f4904485c129eef673729fdb945f6):
 masthead ke SERIF_BOLD(48) (v17 salah pakai SERIF_BLACK, desain-v17.md:71
@@ -38,11 +57,21 @@ except ImportError:
     # make.fun sandbox runs stdlib-only (RULES.txt: "standard library only:
     # nothing is installed before it runs"), so Pillow is NOT available
     # there. Fall back to the committed render, byte-identical to the
-    # drawn output. BUILDER: commit the v22 render as entry.png in this
-    # folder and update the md5 in this comment (v22-FIX md5 is
-    # 1dff3d16f0df0514de669a7a19e1940c, 372456 bytes, 3 runs identical;
-    # v22 was cc8c94a4929163fcfca979269a0b566d, 372792 bytes — superseded:
-    # QA-v22 Cacat #1/#2/#3 diperbaiki, isi/data.json tidak berubah).
+    # drawn output. BUILDER: commit the v29 render as entry.png in this
+    # folder and update the md5 in this comment (v29 md5 is
+    # 0692f2c1aec7054daeff04cc5d94b115, 374487 bytes, 3 runs identical;
+    # v28 was 01467735780b016c72e31ebf49088fa0, 373986 bytes — superseded:
+    # v29 = "5 December 2026" masthead ORANYE #FFA500 (vs NAVY 8,43:1),
+    # "Saturday" tetap putih;
+    # v28 = teks chip hero di-center vertikal (ink bbox, gap atas/bawah
+    # 6px/7px; v27: 11px/2px, nempel bawah);
+    # v27 = banner hero jadi chip overlay di DALAM scene (scene terlihat
+    # 50px -> 72px), nomor lingkaran pindah (x+8, y+8);
+    # v26 = dot ALSO dihapus, tag x0+14 (gap nomor->tag ~3px);
+    # v25 = gap kolom ALSO 5px -> 21px (satu-satunya perubahan);
+    # v24 = blok label stats JUGA merah; v23 = red header box, badge pills,
+    # Chelsea + Hadjar pictured, Doha + Sydney down to ALSO, stat 1:23.956,
+    # footer legend; data.json IDENTIK v23/v24/v25/v26).
     import shutil
     shutil.copyfile(os.path.join(BASE, "entry.png"), OUT)
     print(f"{OUT}  (stdlib fallback: copied committed entry.png)")
@@ -52,6 +81,7 @@ RASTER, FONTS = (os.path.join(BASE, d) for d in ("raster", "fonts"))
 
 NAVY = (11, 30, 58); CREAM = (250, 244, 231); INK = (20, 30, 50)
 RED = (178, 34, 34); TEAL = (0, 128, 128); GOLD = (170, 100, 0)  # v14: darkened from (200,140,20) — contrast vs white 4.63:1, passes AA (was 3.42:1)
+ORANGE = (255, 165, 0)  # v29 (nobi): "5 December 2026" masthead oranye vs NAVY = 8,43:1 (AA >=4,5:1, margin +87%). Kandidat lain juga lolos: #FF8C00 7,14:1, #FF9F1C 8,11:1, #FFB347 9,35:1, #FF7F00 6,57:1 — dipilih #FFA500, oranye klasik paling terbaca sebagai oranye.
 SRC_GREEN = (0, 96, 48)  # #006030, v21: warna teks sumber
 # v21 (nobi): SEMUA teks sumber hijau gelap, bukan merah lagi.
 # SRC_GREEN (0,96,48) #006030 — kontras terukur 7,73:1 vs putih, 7,05:1 vs
@@ -59,6 +89,35 @@ SRC_GREEN = (0, 96, 48)  # #006030, v21: warna teks sumber
 # hijau #10 (0,120,60, 5,60:1) dan dari TEAL (0,128,128, 4,77:1) — beda
 # jelas, bukan warna yang sama. Dipakai HANYA untuk teks sumber (kartu +
 # ALSO); superscript stats dan nomor ALSO TETAP RED.
+# v23 (desain-v23.md §2b): lencana verifikasi per kartu — fill + teks.
+# Kontras terukur: CONFIRMED 5,02:1 · OFFICIAL 6,70:1 · REPORTED 7,75:1
+# (teks INK, satu-satunya pill teks gelap — putih di atas amber cuma 2,15:1)
+# · CLAIM 6,98:1. Semua >= AA 4,5:1. Pill data standar v22 PENSIUN.
+BADGE_FILL = {"CONFIRMED": (21, 128, 61), "OFFICIAL": (29, 78, 216),
+              "REPORTED": (245, 158, 11), "CLAIM": (126, 34, 206)}
+BADGE_TEXT = {"CONFIRMED": "white", "OFFICIAL": "white",
+              "REPORTED": INK, "CLAIM": "white"}
+# v23 §2d: tint kata lencana di legenda footer (vs navy: 9,56 / 6,55 / 9,98 / 6,30).
+BADGE_TINT = {"CONFIRMED": (74, 222, 128), "OFFICIAL": (96, 165, 250),
+              "REPORTED": (251, 191, 36), "CLAIM": (192, 132, 252)}
+# v23 §1b: kotak header merah #B22222 + teks putih = 6,68:1 (AA, margin +48%).
+# Oranye ditolak: putih di atas #E8590C cuma 3,58:1. Outline putih 2px.
+HEADER_BOX = (832, 12, 1012, 92)
+STATS_LABEL_BOX = (24, 130, 126, 194)
+# v24 §1 (nobi 6 Des 17:54): blok label strip stats JUGA DIBLOK MERAH,
+# sama seperti kotak header merah (#B22222, teks putih 6,68:1 AA).
+# Blok [24,130,126,194]: tinggi sama dgn kotak stats (130-194), ujung
+# kanan x126 = 4px clear dari kotak stats #1 (x130), tidak menabrak.
+# Teks terpanjang "story no. in red" 70,9px < ruang 94px (x32-126).
+def _contrast(c1, c2):
+    def _lum(c):
+        def f(v):
+            v /= 255.0
+            return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+        r, g, b = (f(v) for v in c)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    l1, l2 = sorted((_lum(c1), _lum(c2)), reverse=True)
+    return (l1 + 0.05) / (l2 + 0.05)
 GREY = (90, 90, 90); DARKGREY = (60, 60, 60)
 
 # Font-size floor: every PIL font used must be >=10px (Builder rule).
@@ -107,12 +166,13 @@ STATS = [(n, lab, no) for n, lab, no in DATA["stats"]]
 # 6px, assert sumber pakai model descender +13), Cacat #2 (blok stats
 # #4/#5/#6 naik 2px), Cacat #3 (teks WHY naik: header ty+3, isi ty+14,
 # tint tidak berubah). data.json, cerita, angka, sumber TIDAK berubah.
-_COL = {1: RED, 2: RED, 3: GOLD, 4: NAVY, 5: TEAL, 6: NAVY,
-        7: GOLD, 8: TEAL, 9: RED, 10: NAVY, 11: RED,
-        12: GOLD, 14: TEAL}  # v22 §5a/§5c: hero 2 RED, hero 3 GOLD; std 6 NAVY, 7 GOLD, 9 RED, 12 GOLD, 14 TEAL
-_SCENE = {1: "gambia", 2: "missiles148", 3: "bitcoin", 4: "courthouse", 5: "doha",
-          6: "mi6", 7: "sydney", 8: "papua", 9: "fujian", 10: "senkaku",
-          11: "hormuz", 12: "spicejet", 14: "zaporizhzhia"}  # v22 §5c; raster/<scene>.png, SVG source in assets/
+_COL = {1: RED, 2: RED, 3: GOLD, 4: NAVY, 6: NAVY,
+        8: TEAL, 9: RED, 10: NAVY, 11: RED,
+        12: GOLD, 13: NAVY, 14: TEAL, 15: RED}  # v23 §3a: 13 NAVY (Chelsea biru), 15 RED (Red Bull/F1); 5/7 turun ke ALSO
+_SCENE = {1: "gambia", 2: "missiles148", 3: "bitcoin", 4: "courthouse",
+          6: "mi6", 8: "papua", 9: "fujian", 10: "senkaku",
+          11: "hormuz", 12: "spicejet", 13: "chelsea", 14: "zaporizhzhia",
+          15: "hadjar"}  # v23 §3a/§6: 13 chelsea + 15 hadjar BARU; doha/sydney tidak dipakai v23
 def _card(c):
     d = dict(c); d["col"] = _COL[c["n"]]; d["scene"] = _SCENE[c["n"]]; return d
 FEATURED = [_card(c) for c in DATA["featured"]]
@@ -130,7 +190,7 @@ _STAT_LABEL_SPLIT = {
     "2": ("Drones + missiles", "fired at Ukraine"),
     "3": ("Bitcoin's low, lowest", "since Jan 2024"),
     "4": ("Since last US", "military execution"),
-    "5": ("Doha Forum opens", "in Qatar today"),
+    "15": ("Maiden F1 pole,", "Hadjar, Abu Dhabi"),  # v23 §5: ganti "24th" Doha
     "6": ("MI6 claims Russian", "troops killed"),
     "36": ("Combined GDP,", "Korea + Mercosur"),  # v17: 7th stat, Korea–Mercosur
 }
@@ -222,12 +282,15 @@ def draw_map_pins(d, img):
     v22 (desain-v22.md §7): map 320x160 at (24,802), scale 320/600,
     origin (24,802). Pins are STORY numbers (slot v21):
       1 Gambia (276.5,127.5) r8; 2 Kyiv/148+ (350.8,66.0) r8;
-      4 Fort Hood (137.0,98.2) r8; 5 Doha (385.0,108.5) r5/10;
-      6 London/MI6 (299.8,64.2) r8; 7 Sydney (552.0,206.5) r8;
+      4 Fort Hood (137.0,98.2) r8; NO pin 5 Doha / 7 Sydney (turun ke ALSO, v23 §3d);
+      6 London/MI6 (299.8,64.2) r8 — also represents #13 Chelsea (same point, v23 §3d);
       8 Papua (533.3,156.7) r8; 9 Fujian (498.8,106.5) r11/16;
       10 Senkaku disc (545,104) r8/10 + leader -> dot (519.6,108.6);
       11 Hormuz disc (388,142) r8/10 + leader -> dot (400.4,104.0);
       12 SpiceJet Delhi (428.7,102.3) r8 — NEW, 77.2E/28.6N New Delhi.
+      15 Hadjar leader disc (425.0,155.0) r8 + leader -> dot (391.0,109.2) Yas Marina;
+      disc in open sea (75E/3S) — true point would collide with Hormuz dot (v23 §3d).
+    NO pin 13: Chelsea shares pin 6 (Stamford Bridge == pin 6 London, 0,1px apart).
     NO pin 14: ZNPP shares pin 2 — its true point (358.5,70.8) is 4.5px
     entry from Kyiv, inside pin 2's r8 disc; the farthest open-sea point
     in the Black Sea is only 11.4px away, < 18px needed for two r8 discs
@@ -242,16 +305,16 @@ def draw_map_pins(d, img):
         (1, 276.5, 127.5, 8, 16, 2),    # Gambia
         (2, 350.8, 66.0, 8, 16, 2),     # Kyiv — also represents #14 ZNPP
         (4, 137.0, 98.2, 8, 16, 2),     # Fort Hood, Texas
-        (5, 385.0, 108.5, 5, 10, 1),    # Doha/Al Rayyan, Qatar (v13)
-        (6, 299.8, 64.2, 8, 16, 2),     # London
-        (7, 552.0, 206.5, 8, 16, 2),    # Sydney
+        (6, 299.8, 64.2, 8, 16, 2),     # London — also #13 Chelsea
         (8, 533.3, 156.7, 8, 16, 2),    # Papua
         (9, 498.8, 106.5, 11, 16, 2),   # Fujian — r11 per desain §7 (retained v21 #11 geometry)
         (10, 545.0, 104.0, 8, 10, 2),   # v17 LEADER: disc in the Pacific; true point (505.8,107.2) Senkakus, inside #9's disc
         (11, 388.0, 142.0, 8, 10, 2),   # v17 LEADER: disc in the Arabian Sea; true point (394.2,105.8) Hormuz, inside #5's disc
         (12, 428.7, 102.3, 8, 16, 2),   # v22 NEW: New Delhi, 77.2E/28.6N
+        (15, 425.0, 155.0, 8, 10, 2),   # v23 NEW: Hadjar leader disc, open sea
     ]
-    leaders = [(10, 545.0, 104.0, 519.6, 108.6), (11, 388.0, 142.0, 400.4, 104.0)]
+    leaders = [(10, 545.0, 104.0, 519.6, 108.6), (11, 388.0, 142.0, 400.4, 104.0),
+               (15, 425.0, 155.0, 391.0, 109.2)]  # v23 §3d: Hadjar leader disc
     for _n, x1, y1, x2, y2 in leaders:
         d.line([OX + x1 * SC, OY + y1 * SC, OX + x2 * SC, OY + y2 * SC],
                fill=RED, width=1)
@@ -286,19 +349,52 @@ def draw_map_pins(d, img):
                   fill="white", outline=RED, width=1)
 
 def card_featured(d, img, x, y, w, h, c):
-    # v22 §2/§5b/§5d: banner data merah di ATAS scene + nomor r11 menempel
-    # kiri banner; pill status PINDAH ke kanan bawah kartu (deviasi v11,
-    # keputusan koordinator — sumber geser ke kiri pill); WHY tinted box.
+    # v27 (instruksi nobi 6 Des 18:17): banner data merah TIDAK LAGI strip
+    # selebar kartu di ATAS scene. Banner jadi CHIP/PILL OVERLAY di DALAM
+    # kotak ilustrasi (pojok kanan atas scene), lebar = panjang teks +
+    # padding 10px/sisi, BUKAN selebar kartu. Nomor lingkaran pindah ke
+    # (x+8, y+8, r11) seperti kartu standar; chip di kanan atas tidak
+    # menabraknya (tepi kiri chip terukur >= x+103, nomor berakhir x+30).
+    # AKIBAT: scene yang dulu tertutup strip 22px kini terlihat penuh —
+    # tinggi scene TERLIHAT 50px -> 72px (+22px), kartu tetap h=242,
+    # teks di bawah scene (ty=y+80) TIDAK bergeser. Pill status kanan
+    # bawah tetap (v22 §5b); WHY tinted box tetap.
     d.rounded_rectangle([x, y, x + w, y + h], radius=6, fill="white", outline=(200, 190, 170), width=1)
     scene = Image.open(os.path.join(RASTER, f"{c['scene']}.png")).resize((w, 72))
     img.paste(scene, (x, y))
-    # Banner: rect merah 320x22 di atas scene; teks SANS_BOLD(15) putih
-    # rata kanan (ujung x+w-12); nomor r11 pusat (x+21, y+11), outline putih 2px.
-    d.rectangle([x, y, x + w, y + 22], fill=RED)
-    d.text((x + w - 12, y + 4), c["banner"], font=SANS_BOLD(15), fill="white", anchor="ra")
-    d.ellipse([x + 10, y, x + 32, y + 22], fill=RED, outline="white", width=2)
-    draw_centered_digit(d, x + 21, y + 11, str(c["n"]), SANS_BOLD(15), "white")
-    assert d.textlength(c["banner"], font=SANS_BOLD(15)) <= 268, f"hero banner too wide: {c['n']}"
+    # Nomor r11 di kiri atas scene (pusat x+19, y+19), outline putih 2px.
+    d.ellipse([x + 8, y + 8, x + 30, y + 30], fill=RED, outline="white", width=2)
+    draw_centered_digit(d, x + 19, y + 19, str(c["n"]), SANS_BOLD(15), "white")
+    # Chip banner: pill merah SANS_BOLD(15) putih (ukuran teks SAMA seperti
+    # strip v26 — tidak dikecilkan), tinggi 22 (y+8..y+30), tepi kanan
+    # x+w-10, radius 11, outline putih 1px (terbaca di scene apa pun).
+    # Lebar = textlength + 20 (padding 10px/sisi); kontras putih/merah
+    # 6,68:1 (AA, assert di main()).
+    _bw = int(d.textlength(c["banner"], font=SANS_BOLD(15))) + 20
+    _cx0 = x + w - 10 - _bw
+    assert _cx0 >= x + 40, f"hero chip overlaps number circle: {c['n']} chip_left={_cx0 - x}"
+    d.rounded_rectangle([_cx0, y + 8, x + w - 10, y + 30], radius=11, fill=RED, outline="white", width=1)
+    # v28 (instruksi nobi 6 Des 18:22): teks chip harus CENTER vertikal.
+    # Bukti ukur v27: tinta teks di baris y+19..y+28 relatif kartu (chip
+    # y+8..y+30) — gap atas 11px vs gap bawah 2px, nempel bawah. Penyebab:
+    # anchor "ra" menaruh ascender di y+12, sementara tinta kapital baru
+    # mulai ~y+19 (ruang ascender di atas kapital). Perbaiki dengan
+    # menengahkan INK BBOX (textbbox), bukan advance box: anchor "mm"
+    # menengahkan kotak advance (ascender+descender) sehingga teks kapital
+    # tetap bergeser; textbbox mengukur tinta sebenarnya. Font, ukuran
+    # chip, posisi chip, warna TIDAK berubah; tinta kini juga center
+    # horizontal (chip = textlength + 20, padding 10px/sisi).
+    _bb = d.textbbox((0, 0), c["banner"], font=SANS_BOLD(15), anchor="mm")
+    _ink_cx = (_bb[0] + _bb[2]) / 2
+    _ink_cy = (_bb[1] + _bb[3]) / 2
+    _chip_cx = (_cx0 + (x + w - 10)) / 2
+    _chip_cy = y + 19  # pusat chip y+8..y+30
+    d.text((_chip_cx - _ink_cx, _chip_cy - _ink_cy), c["banner"], font=SANS_BOLD(15), fill="white", anchor="mm")
+    # Assert: gap tinta atas/bawah seimbang (selisih <= 1px, pembulatan).
+    _ink_h = _bb[3] - _bb[1]
+    _gap_top = (_chip_cy - _ink_h / 2) - (y + 8)
+    _gap_bot = (y + 30) - (_chip_cy + _ink_h / 2)
+    assert abs(_gap_top - _gap_bot) <= 1.0, f"hero chip text off-center: {c['n']} top={_gap_top:.1f} bot={_gap_bot:.1f}"
     ty = y + 80
     d.text((x + 10, ty), c["cat"], font=SANS_BOLD(11), fill=c["col"]); ty += 18
     hl = wrap(d, c["title"].replace("\n", " "), SERIF_BOLD(21), w - 20)
@@ -332,8 +428,9 @@ def card_featured(d, img, x, y, w, h, c):
     bw = int(d.textlength(c["badge"], font=SANS_BOLD(10))) + 16
     _sw = d.textlength(c["src"], font=SANS(10))
     assert _sw + bw + 18 <= 300, f"hero bottom row too wide: {c['n']}"
-    d.rounded_rectangle([x + w - bw - 10, y + h - 22, x + w - 10, y + h - 2], radius=9, fill=NAVY, outline="white", width=1)
-    d.text((x + w - bw - 2, y + h - 18), c["badge"], font=SANS_BOLD(10), fill="white")
+    # v23 §2c: pill = lencana verifikasi (fill BADGE_FILL, teks BADGE_TEXT).
+    d.rounded_rectangle([x + w - bw - 10, y + h - 22, x + w - 10, y + h - 2], radius=9, fill=BADGE_FILL[c["badge"]], outline="white", width=1)
+    d.text((x + w - bw - 2, y + h - 18), c["badge"], font=SANS_BOLD(10), fill=BADGE_TEXT[c["badge"]])
     d.text((x + w - 10 - bw - 8 - _sw, y + h - 18), c["src"], font=SANS(10), fill=SRC_GREEN)
 
 def card_standard(d, img, x, y, w, h, c):
@@ -362,8 +459,9 @@ def card_standard(d, img, x, y, w, h, c):
     bw = int(d.textlength(c["badge"], font=SANS_BOLD(10))) + 16
     # v14: outline putih 1px — bentuk pill hilang di scene gelap (#4/#9
     # NAVY) dan scene kuning (#6 emas, kontras 2,15:1 vs scene).
-    d.rounded_rectangle([x + w - bw - 12, y + 8, x + w - 12, y + 26], radius=9, fill=c["col"], outline="white", width=1)
-    d.text((x + w - bw - 4, y + 11), c["badge"], font=SANS_BOLD(10), fill="white")
+    # v23 §2c: pill data v22 PENSIUN — pill = lencana verifikasi (fill BADGE_FILL).
+    d.rounded_rectangle([x + w - bw - 12, y + 8, x + w - 12, y + 26], radius=9, fill=BADGE_FILL[c["badge"]], outline="white", width=1)
+    d.text((x + w - bw - 4, y + 11), c["badge"], font=SANS_BOLD(10), fill=BADGE_TEXT[c["badge"]])
     hl = balanced_wrap_n(d, c["title"].replace("\n", " "), SERIF_BOLD(16), w - 16, 3)
     assert len(hl) <= 3, f"std headline >3 lines: {c['n']}"
     assert max(d.textlength(ln, font=SERIF_BOLD(16)) for ln in hl) <= w - 16, f"std headline too wide: {c['n']}"
@@ -406,9 +504,9 @@ def card_standard(d, img, x, y, w, h, c):
     assert _src_y + 13 <= y + h - 5, f"std source too close to card bottom: {c['n']} src_y={_src_y} card_bottom={y + h}"
 
 def main():
-    for _name in ("gambia", "missiles148", "bitcoin", "courthouse", "doha",
-                 "mi6", "sydney", "papua", "fujian", "senkaku", "hormuz",
-                 "spicejet", "zaporizhzhia", "map"):
+    for _name in ("gambia", "missiles148", "bitcoin", "courthouse",
+                 "mi6", "papua", "fujian", "senkaku", "hormuz",
+                 "spicejet", "chelsea", "hadjar", "zaporizhzhia", "map"):
         assert os.path.exists(os.path.join(RASTER, f"{_name}.png")), f"missing raster {_name}.png"
     W, H = 1024, 1024
     img = Image.new("RGB", (W, H), CREAM)
@@ -435,18 +533,31 @@ def main():
     #   row1 y24-33, row2 y42-49, row3 y58-65, row4 y74-81
     #   -> margin atas 24px, bawah 23px, pusat stack ~52.
     d.rectangle([0, 0, W, 104], fill=NAVY)
-    # v15 (nobi): kicker merah dicerahkan (220,80,60) -> (235,105,80)
-    # supaya kontras vs navy naik 4,17:1 -> 5,29:1 (lolos AA 4,5:1).
-    # Tetap merah, bukan putih.
-    d.text((W - 24, 20), "THE WORLD IN ONE DAY", font=SANS_BOLD(13), fill=(235, 105, 80),
+    # v23 §1 (nobi 6 Des 15:51): stack kanan atas di dalam KOTAK MERAH
+    # #B22222 + outline putih 2px, SEMUA teks + dot PUTIH.
+    # Kontras putih/merah 6,68:1 (AA >=4,5:1); padding terukur 11-12px
+    # (kotak [832,12,1012,92], teks terpanjang baris 1 = 156,1px).
+    # Warna lama TIDAK BOLEH kembali: salmon/merah 2,12:1, abu-biru/merah 4,39:1.
+    assert _contrast((255, 255, 255), RED) >= 4.5, "header white/red contrast < AA"
+    d.rounded_rectangle(list(HEADER_BOX), radius=6, fill=RED, outline="white", width=2)
+    d.text((W - 24, 20), "THE WORLD IN ONE DAY", font=SANS_BOLD(13), fill="white",
            anchor="ra")
     for _y, _txt in ((38, "35 SOURCED STORIES"), (54, "6 CONTINENTS"),
                      (70, "ALL 5 DEC 2026 - UTC")):
-        d.text((W - 24 - 12, _y), _txt, font=SANS_BOLD(11), fill=(200, 210, 230),
+        d.text((W - 24 - 12, _y), _txt, font=SANS_BOLD(11), fill="white",
                anchor="ra")
         _cy = _y + 7
-        d.ellipse([W - 24 - 8, _cy - 4, W - 24, _cy + 4], fill=(200, 210, 230))
-    d.text((24, 8), "Saturday 5 December 2026", font=SERIF_BOLD(48), fill="white")
+        d.ellipse([W - 24 - 8, _cy - 4, W - 24, _cy + 4], fill="white")
+    # v29 (nobi): "5 December 2026" ORANYE, "Saturday" tetap putih.
+    # Digambar dua segmen, font/ukuran/posisi/baseline SAMA (SERIF_BOLD 48,
+    # y=8): "Saturday " putih, lalu "5 December 2026" ORANGE #FFA500.
+    # Kontras oranye vs NAVY 8,43:1 (AA >=4,5:1). Lebar total terukur =
+    # lebar judul v28 (639,7px, berakhir x663,7); hanya warna yang berubah.
+    assert _contrast(ORANGE, NAVY) >= 4.5, "masthead orange/navy contrast < AA"
+    _sat_w = d.textlength("Saturday ", font=SERIF_BOLD(48))
+    d.text((24, 8), "Saturday ", font=SERIF_BOLD(48), fill="white")
+    d.text((24 + _sat_w, 8), "5 December 2026", font=SERIF_BOLD(48), fill=ORANGE)
+    assert 24 + d.textlength("Saturday 5 December 2026", font=SERIF_BOLD(48)) <= 664, "masthead title width changed"
     # v18: sub judul 12->16px (terukur: lebar 724,2px, ujung x748,2 — 102px
     # clear dari stack kanan; tinta y80-95, margin bawah header 9px,
     # gap tinta judul->sub judul 9px). 17px masih muat lebar (769,4px) tapi
@@ -484,9 +595,16 @@ def main():
     # 14px) dan TANPA mengubah bottom/footer: featured -8px (scene 80->72,
     # kartu 250->242) + standar -4px/baris (scene 50->46, kartu 168->164);
     # net 0, standar baris 2 tetap berakhir y786, bottom tetap y788.
-    d.text((24, 141), "SATURDAY", font=SANS_BOLD(11), fill=NAVY)
-    d.text((24, 155), "IN NUMBERS", font=SANS_BOLD(11), fill=NAVY)
-    d.text((24, 169), "story no. in red", font=SANS(10), fill=GREY)
+    # v24 §1 (nobi): label strip stats di dalam BLOK MERAH #B22222
+    # (STATS_LABEL_BOX), teks PUTIH — sama seperti kotak header v23.
+    # Kontras putih/merah 6,68:1 (AA >=4,5:1, assert di bawah).
+    # "story no. in red" tetap berarti: superscript angka di kotak stats
+    # berwarna merah; teks penjelasnya sendiri kini putih di atas merah.
+    assert _contrast((255, 255, 255), RED) >= 4.5, "stats label white/red contrast < AA"
+    d.rectangle(list(STATS_LABEL_BOX), fill=RED)
+    d.text((32, 141), "SATURDAY", font=SANS_BOLD(11), fill="white")
+    d.text((32, 155), "IN NUMBERS", font=SANS_BOLD(11), fill="white")
+    d.text((32, 169), "story no. in red", font=SANS(10), fill="white")
     sx = 130
     for num, lab, no in STATS:
         # v22-FIX (Cacat #2 QA-v22): blok angka+label kotak #4/#5 naik 2px
@@ -498,7 +616,7 @@ def main():
         # 188-190 ("troops killed", SANS 10px descender +13, terukur PIL)
         # — jadi #6 juga di bawah syarat >=4px dan diperbaiki dengan
         # perlakuan sama. Kotak lain tidak berubah.
-        dy = -2 if no in ("4", "5", "6") else 0
+        dy = -2 if no in ("4", "6") else 0  # v23: "5" (Doha) keluar dari stats
         d.rectangle([sx, 130, sx + 119, 194], outline=(200, 190, 170), width=1, fill="white")
         d.text((sx + 8, 133 + dy), num, font=SANS_BOLD(21), fill=NAVY)
         sup = SANS_BOLD(10)
@@ -542,8 +660,10 @@ def main():
     # Verifikasi silang: stats ke-7 superscript "36" = ALSO kanan baris 10
     # "S. Korea, Mercosur to resume FTA talks" — cocok dengan ALSO_NUM_R[9].
     # Nomor 15/38/39/40 TIDAK BOLEH muncul di gambar mana pun.
-    ALSO_NUM_L = [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 35]
-    ALSO_NUM_R = [26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37]
+    # v23 §3c: kiri 5,7,16-24 · kanan 25-30,32,33,35-37. Nomor 31/34
+    # TIDAK BOLEH muncul di mana pun (Mirziyoyeva + Rottnest keluar).
+    ALSO_NUM_L = [5, 7, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    ALSO_NUM_R = [25, 26, 27, 28, 29, 30, 32, 33, 35, 36, 37]
     def also_col(items, nums, x0, w):
         # Gaya NI4: nomor RED SANS_BOLD(10) rata kanan di kolom angka,
         # tag mulai x0+num_w. Geometri v20 diukur, bukan ditebak (semua slack
@@ -551,29 +671,36 @@ def main():
         # kolom angka 12px (tinta "37" 11,4px, berakhir x0+10, mulai x0-1,4
         # — celah ke peta 6,6px di kiri, ke sumber kolom kiri 4,6px di kanan;
         # celah nomor->tag 2px, sama seperti NI4). Tag + 1 spasi (NI4: 2).
-        # v22: kolom kiri x352 w330 (map berakhir x344, celah 8px), kolom kanan
-        # x688 w312 (tepi kanan tetap x1000). Spacer assert 4px (NI4: 8px):
-        # dua baris terpanjang (#35 slack 4,5px, #37 slack 0,8px) tidak muat
-        # dengan spacer 8px tanpa memotong teks / mengecilkan font di bawah
-        # 10px — celah render teks->sumber terukur tetap >=4,8px.
+        # v25 (instruksi nobi 6 Des 18:05): gap antar kolom ALSO dilebarkan
+        # 6px -> ~21px. Kiri x352 w330->316 (berakhir x668; slack terkecil
+        # kiri 19,4px -> 5,4px, baris Australia); kanan x688->690, w312->310
+        # (berakhir tetap x1000; slack terkecil kanan 4,6px -> 2,6px, baris
+        # Waltz). Gap tinta-ke-tinta: sumber kiri berakhir x668, tinta nomor
+        # kanan mulai ~x688,6 -> ~20,6px. Semua baris tetap 1 baris (assert
+        # di also_col membuktikannya); font tetap 10px.
         assert len(items) == len(nums), "ALSO items/numbers length mismatch"
         y = 806
-        for (tag, txt, src), n in zip(items, nums):
-            num_w = 12
-            d.text((x0 + num_w - 2, y), str(n), font=SANS_BOLD(10), fill=RED, anchor="ra")
+        # v26 (instruksi nobi 6 Des 18:11): dot lencana di baris ALSO
+        # DIHAPUS semua. Nomor merah TETAP berakhir x0+10; tag mulai
+        # x0+14 (bukan x0+12: gap tinta nomor->tag terukur cuma 1px,
+        # terbaca nempel di 1x seperti "16US" — standar v20 adalah 2px,
+        # di sini ~3px). Baris tetap sejajar rapi. Pill lencana di kartu
+        # pictured TIDAK disentuh — hanya dot ALSO yang dihapus.
+        for (tag, txt, src, badge), n in zip(items, nums):
+            d.text((x0 + 10, y), str(n), font=SANS_BOLD(10), fill=RED, anchor="ra")
             # tag bold, text regular, source right-aligned — assert no overlap
             tw = d.textlength(tag + " ", font=SANS_BOLD(10))
             sw_ = d.textlength(src, font=SANS(10))
-            avail = w - num_w - tw - sw_ - 4
+            avail = w - 14 - tw - sw_ - 4
             lines = wrap(d, txt, SANS(10), avail)
             assert len(lines) == 1, f"ALSO item too long: {txt}"
-            d.text((x0 + num_w, y), tag, font=SANS_BOLD(10), fill=NAVY)
-            d.text((x0 + num_w + tw, y), txt, font=SANS(10), fill=INK)
+            d.text((x0 + 14, y), tag, font=SANS_BOLD(10), fill=NAVY)
+            d.text((x0 + 14 + tw, y), txt, font=SANS(10), fill=INK)
             d.text((x0 + w - sw_, y), src, font=SANS(10), fill=SRC_GREEN)  # v21 (nobi): sumber ALSO hijau, dulu RED
             y += 14  # v21: pitch 13->14 — ruang ekstra footer (954->972) masuk ke ALSO; baris terakhir y946, tinta berakhir ~959, gap ke footer 972 = 13px
         assert x0 + w <= 1000, f"ALSO column right edge must be <= x=1000, got {x0 + w}"
         return y
-    also_col(ALSO_L, ALSO_NUM_L, 352, 330); also_col(ALSO_R, ALSO_NUM_R, 688, 312)  # v22 §5e
+    also_col(ALSO_L, ALSO_NUM_L, 352, 316); also_col(ALSO_R, ALSO_NUM_R, 690, 310)  # v25 §: gap kolom ALSO 6px -> ~21px
     # Footer navy 972-1024 (v21, nobi: footer dikurangi tingginya 70->52px —
     # caption map dan ALSO terakhir dulu nempel di footer 954, tinta caption
     # berakhir ~954 dan ALSO ~949, gap cuma 0-5px). Ruang +18px masuk ke
@@ -585,8 +712,23 @@ def main():
     # Isi footer tidak berubah.
     d.rectangle([0, 972, W, 1024], fill=NAVY)
     d.text((24, 979), f"DATE CHECK — NOT 5 DEC, LEFT OUT:  {DATE_CHECK}", font=SANS_BOLD(12), fill="white")
-    d.text((24, 1001), DATA["footer2"],
-           font=SANS(11), fill=(180, 195, 215))  # v22 §5e: footer2 baru (pin 14 shares pin 2, Bitcoin no pin)
+    # v23 §2d: footer2 = legenda lencana — kata lencana digambar dgn tint
+    # (CONFIRMED #4ADE80 · OFFICIAL #60A5FA · REPORTED #FBBF24 · CLAIM #C084FC),
+    # sisanya (180,195,215). Segmen harus menyatu persis = data.json footer2.
+    _FOOT_GREY = (180, 195, 215)
+    _foot_segs = [
+        ("CONFIRMED", BADGE_TINT["CONFIRMED"]), (" 2+ sources · ", _FOOT_GREY),
+        ("OFFICIAL", BADGE_TINT["OFFICIAL"]), (" official statement · ", _FOOT_GREY),
+        ("REPORTED", BADGE_TINT["REPORTED"]), (" single source · ", _FOOT_GREY),
+        ("CLAIM", BADGE_TINT["CLAIM"]),
+        (" one-party claim  ·  3 Bitcoin: global, no pin  ·  13 shares pin 6  ·  14 shares pin 2", _FOOT_GREY),
+    ]
+    assert "".join(t for t, _ in _foot_segs) == DATA["footer2"], "footer2 segments != data.json"
+    _fx = 24
+    for _txt, _fill in _foot_segs:
+        d.text((_fx, 1001), _txt, font=SANS(11), fill=_fill)
+        _fx += d.textlength(_txt, font=SANS(11))
+    assert _fx <= 1000, f"footer line 2 ends x={_fx:.0f} (>1000)"
     assert min(_FONT_SIZES) >= 10, f"font below 10px floor: {sorted(_FONT_SIZES)}"
     os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
     img.save(OUT, "PNG")
