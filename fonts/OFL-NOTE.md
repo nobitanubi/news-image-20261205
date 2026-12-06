@@ -22,3 +22,9 @@ Removed in v17 (unused): DejaVuSerif-Bold.ttf, DejaVuSans.ttf.
 Note: an earlier v17 draft tested Liberation fonts; nobi overruled it —
 Liberation files were removed from fonts/ and the Liberation test crops
 from font-test/. The Noto decision is final.
+
+v31 (baru): `NotoSans-Italic.ttf` — Google Fonts / Noto project
+(OFL-1.1) — sumber kartu pictured, italic asli 10px merah di baris
+region (adopsi NI6 vA10). Disalin byte-identik dari NI6
+(`entry/fonts/NotoSans-Italic.ttf`, md5
+32e7bf1f1aed5c0fad4f5690e8c41363); file NI6 tidak diubah.
